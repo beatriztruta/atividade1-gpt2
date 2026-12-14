@@ -190,7 +190,11 @@ class MoEFeedForward(nn.Module):
         self.num_experts = cfg["num_experts"]
         self.num_experts_per_tok = cfg["num_experts_per_tok"]
 
+        # Noisy top-k gating (Shazeer et al., 2017): as duas matrizes do roteador começam zeradas
         self.gate = nn.Linear(cfg["emb_dim"], cfg["num_experts"], bias=False)
+        self.noise = nn.Linear(cfg["emb_dim"], cfg["num_experts"], bias=False)
+        nn.init.zeros_(self.gate.weight)
+        nn.init.zeros_(self.noise.weight)
         self.experts = nn.ModuleList([FeedForward(cfg) for _ in range(cfg["num_experts"])])
         self.register_buffer("expert_counts", torch.zeros(cfg["num_experts"]), persistent=False)
 
@@ -198,7 +202,10 @@ class MoEFeedForward(nn.Module):
     def forward(self, x):
         batch, seq_len, emb_dim = x.shape
         scores = self.gate(x)  # (b, seq_len, num_experts)
-        topk_scores, topk_indices = torch.topk(scores, self.num_experts_per_tok, dim=-1)
+        noisy_scores = scores
+        if self.training:  # ruído gaussiano só no treino, com escala aprendida por token e especialista
+            noisy_scores = scores + torch.randn_like(scores) * nn.functional.softplus(self.noise(x))
+        topk_scores, topk_indices = torch.topk(noisy_scores, self.num_experts_per_tok, dim=-1)
         topk_probs = torch.softmax(topk_scores, dim=-1)
 
         x_flat = x.reshape(batch * seq_len, emb_dim)
