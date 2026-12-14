@@ -5,7 +5,11 @@
     pip install -r requirements.txt
     pip install --no-deps llms-from-scratch
 
-Descompactar o corpus da disciplina na pasta `corpus/`.
+Baixar o corpus da disciplina e descompactar na pasta `corpus/`:
+
+    pip install gdown
+    gdown 1bwMhXvZK0QXUrbeXQLq3cmyGuQGfZ2Ch -O corpus.zip
+    unzip -q corpus.zip -d corpus
 
 ## Experimentos
 
@@ -21,6 +25,11 @@ A análise precisa dos quatro treinos prontos. Repetir o comando de um treino in
 ## Avaliação
 
     python evaluate.py corpus/test.txt --checkpoint runs/vanilla/final.pt
+    python evaluate.py corpus/test.txt --checkpoint runs/rope/final.pt
+
+## Checkpoints
+
+Os checkpoints finais do modelo vanilla e do melhor modelo (RoPE) ficam na release `v1` deste repositório. Salvar `vanilla_final.pt` como `runs/vanilla/final.pt` e `rope_final.pt` como `runs/rope/final.pt`. Os hashes estão na tabela abaixo.
 
 ## Arquivos
 
