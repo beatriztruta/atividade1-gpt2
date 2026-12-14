@@ -50,7 +50,7 @@ def extrapolacao_rope(pasta_saida, docs, token_ids, device):
 
     plt.figure(figsize=(8, 4))
     for nome, curva in curvas.items():
-        plt.plot(pd.Series(curva).rolling(16, min_periods=1).mean(), label=nome, linewidth=1)
+        plt.plot(range(1, len(curva) + 1), pd.Series(curva).rolling(16, min_periods=1).mean(), label=nome, linewidth=1)
     plt.axvline(256, linestyle="--", color="gray")
     plt.xscale("log", base=2)
     plt.xlabel("Posição na janela")
