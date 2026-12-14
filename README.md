@@ -45,6 +45,6 @@ Os checkpoints finais do modelo vanilla e do melhor modelo (RoPE) ficam na relea
 | experimento | SHA-256 de final.pt |
 |---|---|
 | vanilla | `110bf83dc58b2122e1ec8a145a703c00cf47dd8bcc29096aef3770100dc6d605` |
-| moe_ativos | `17d3ac7306a32c18f752be6260dc46ff79abfd1f4605a90712944be09f68f4ea` |
-| moe_totais | `4cec54ea18ad648edd0d70a892a878fe7f26254f537247478b305a8a08976226` |
+| moe_ativos | `ab4ba8080cbfcac9152cb207d7e28e9930bc052637ee33ca042c0c6c56d280b5` |
+| moe_totais | `2c0bd090cda45379fcba12eb4fa03fca7155fcc5746159f25efe9304fbcbc562` |
 | rope | `b8401f14661cb9d35ebd39ccc5213fb350a503fe5f7c3af50c7edd5ea88a2b34` |
