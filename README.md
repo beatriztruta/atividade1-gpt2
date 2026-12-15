@@ -2,8 +2,12 @@
 
 ## Preparação
 
+Requer Python 3.11 ou superior. Os resultados entregues foram obtidos no Google Colab, em uma GPU Tesla T4, com PyTorch 2.14.1; cada treino levou de 3 a 5 minutos.
+
+    git clone https://github.com/beatriztruta/atividade1-gpt2.git
+    cd atividade1-gpt2
     pip install -r requirements.txt
-    pip install --no-deps llms-from-scratch
+    pip install --no-deps llms-from-scratch==1.0.20
 
 Baixar o corpus da disciplina e descompactar na pasta `corpus/`:
 
@@ -13,23 +17,30 @@ Baixar o corpus da disciplina e descompactar na pasta `corpus/`:
 
 ## Experimentos
 
-    python gpt_train.py benchmark  --dados corpus --saida runs
-    python gpt_train.py vanilla    --dados corpus --saida runs
-    python gpt_train.py moe_ativos --dados corpus --saida runs
-    python gpt_train.py moe_totais --dados corpus --saida runs
-    python gpt_train.py rope       --dados corpus --saida runs
-    python analise.py --dados corpus --saida runs
+A pasta `runs/` guarda os logs dos treinos entregues, e um treino cujo `resumo.json` já existe é pulado. Por isso, a reprodução grava em outra pasta, `reproducao/`. Um comando por experimento:
 
-A análise precisa dos quatro treinos prontos. Repetir o comando de um treino interrompido retoma do último checkpoint.
+    python gpt_train.py benchmark  --dados corpus --saida reproducao
+    python gpt_train.py vanilla    --dados corpus --saida reproducao
+    python gpt_train.py moe_ativos --dados corpus --saida reproducao
+    python gpt_train.py moe_totais --dados corpus --saida reproducao
+    python gpt_train.py rope       --dados corpus --saida reproducao
+    python analise.py              --dados corpus --saida reproducao
 
-## Avaliação
+A análise (extrapolação do RoPE e especialistas do MoE) precisa dos quatro treinos prontos. Repetir o comando de um treino interrompido retoma do último checkpoint. A semente é fixa, mas na GPU os valores podem variar um pouco entre execuções, e o SHA-256 de um modelo treinado de novo não precisa coincidir com o da tabela abaixo.
 
-    python evaluate.py corpus/test.txt --checkpoint runs/vanilla/final.pt
-    python evaluate.py corpus/test.txt --checkpoint runs/rope/final.pt
+## Avaliação dos checkpoints entregues
 
-## Checkpoints
+Os checkpoints do modelo vanilla e do melhor modelo (RoPE) estão na release `v1`:
 
-Os checkpoints finais do modelo vanilla e do melhor modelo (RoPE) ficam na release `v1` deste repositório. Salvar `vanilla_final.pt` como `runs/vanilla/final.pt` e `rope_final.pt` como `runs/rope/final.pt`. Os hashes estão na tabela abaixo.
+    curl -L -o runs/vanilla/final.pt https://github.com/beatriztruta/atividade1-gpt2/releases/download/v1/vanilla_final.pt
+    curl -L -o runs/rope/final.pt https://github.com/beatriztruta/atividade1-gpt2/releases/download/v1/rope_final.pt
+
+Na validação, o BPB deve ficar próximo de 1,439 (vanilla) e 1,299 (RoPE):
+
+    python evaluate.py corpus/val.txt --checkpoint runs/vanilla/final.pt
+    python evaluate.py corpus/val.txt --checkpoint runs/rope/final.pt
+
+Para outro arquivo, como o conjunto de teste, basta trocar o caminho. O `evaluate.py` também imprime o SHA-256 do checkpoint.
 
 ## Arquivos
 
